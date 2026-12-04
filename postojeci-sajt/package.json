@@ -1,0 +1,10 @@
+{
+  "name": "kap-servis-postojeci-sajt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Online zakazivanje (widget) za postojeći sajt KAP servisa",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "express": "^4.21.2", "nodemailer": "^6.9.16" }
+}

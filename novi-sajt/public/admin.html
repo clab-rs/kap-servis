@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="sr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/png" sizes="32x32" href="img/brand/favicon-32.png" />
+  <link rel="apple-touch-icon" href="img/brand/icon-192.png" />
+  <meta name="robots" content="noindex" />
+  <title>Admin — KAP servis</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .login { max-width: 400px; margin: 14vh auto; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 18px 0; }
+    .toolbar label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+    .toolbar input { border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 12px; font: 500 15px var(--sans); background: #fff; color: var(--navy); }
+    .tablewrap { overflow-x: auto; padding: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; background: var(--paper); font-weight: 700; }
+    td a { color: var(--blue); text-decoration: none; font-weight: 600; }
+    .st { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+    .st-novo { background: #fff4ec; color: #b4500b; }
+    .st-potvrđeno { background: var(--blue-50); color: var(--blue); }
+    .st-završeno { background: #dcfce7; color: var(--ok); }
+    .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+    .act { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 10px; cursor: pointer; font: 600 12px var(--sans); color: var(--navy); }
+    .act:hover { border-color: var(--blue); color: var(--blue); }
+    .act.del { color: var(--danger); border-color: #f3c1bc; }
+    .act.del:hover { background: var(--danger); color: #fff; }
+    .empty { color: var(--muted); padding: 34px; text-align: center; }
+    .small { color: var(--muted); font-size: 13px; max-width: 240px; }
+    @media (max-width: 700px) {
+      .tablewrap { background: transparent; border: 0; box-shadow: none; }
+      thead { display: none; }
+      tr { display: block; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px 4px; margin-bottom: 10px; box-shadow: var(--shadow); }
+      td { display: flex; gap: 10px; border: 0; padding: 4px 12px; }
+      td::before { content: attr(data-l); min-width: 86px; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding-top: 2px; font-weight: 700; }
+      td:empty { display: none; }
+      .act { padding: 10px 14px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="panel login" id="login">
+    <h2 style="margin:0 0 16px;font-size:28px">Admin prijava</h2>
+    <form class="form" id="loginForm">
+      <label>Lozinka <input type="password" name="pw" autocomplete="current-password" required /></label>
+      <p class="form-error" id="loginErr"></p>
+      <button class="btn btn-primary btn-block">Prijavi se</button>
+    </form>
+  </div>
+
+  <main class="wrap" id="panel" hidden style="padding-top:28px;padding-bottom:60px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <h1 style="margin:0;font-size:32px">Zakazani termini</h1>
+      <div style="display:flex;gap:8px">
+        <a class="btn btn-ghost btn-sm" href="index.html">Sajt</a>
+        <button class="btn btn-ghost btn-sm" id="logout">Odjavi se</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <label>Datum <input type="date" id="date" /></label>
+      <button class="btn btn-ghost btn-sm" id="all">Svi budući</button>
+      <button class="btn btn-primary btn-sm" id="reload">Osveži</button>
+      <span class="small" id="summary"></span>
+    </div>
+    <div class="panel tablewrap">
+      <table>
+        <thead><tr><th>Datum</th><th>Vreme</th><th>Usluga</th><th>Klijent</th><th>Telefon</th><th>Adresa</th><th>Opis</th><th>Status</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden>Nema zakazanih termina.</div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { SERVICES } from './config.js';
+    import { localISO } from './slots.js';
+    import { esc, endTime } from './common.js';
+    const $ = (s) => document.querySelector(s);
+    let pw = sessionStorage.getItem('adminPw') || '';
+    let mode = 'all';
+    $('#date').value = localISO();
+    const dmy = (iso) => { const [y, m, d] = iso.split('-'); return `${d}.${m}.${y}.`; };
+
+    async function api(url, opts = {}) {
+      const r = await fetch(url, { ...opts, headers: { 'x-admin-password': pw, 'Content-Type': 'application/json' } });
+      if (r.status === 401) { logout(); throw new Error('401'); }
+      return r.json();
+    }
+
+    async function load() {
+      let list = await api('/api/admin/appointments' + (mode === 'date' ? `?date=${$('#date').value}` : ''));
+      if (mode === 'all') list = list.filter((a) => a.date >= localISO());
+      const nw = list.filter((a) => a.status === 'novo').length;
+      $('#summary').textContent = `${list.length} termina${nw ? ` · ${nw} čeka potvrdu` : ''}`;
+      $('#empty').hidden = list.length > 0;
+      $('#rows').innerHTML = list.map((a) => `<tr>
+        <td data-l="Datum">${dmy(a.date)}</td>
+        <td data-l="Vreme"><strong>${a.time}–${endTime(a.time)}</strong></td>
+        <td data-l="Usluga">${esc(SERVICES.find((s) => s.id === a.service)?.name || a.service)}</td>
+        <td data-l="Klijent">${esc(a.firstName)} ${esc(a.lastName)}</td>
+        <td data-l="Telefon"><a href="tel:${esc(a.phone)}">${esc(a.phone)}</a></td>
+        <td data-l="Adresa">${esc(a.address)}, ${esc(a.place)}</td>
+        <td data-l="Opis" class="small">${esc(a.problem || '')}</td>
+        <td data-l="Status"><span class="st st-${a.status}">${esc(a.status)}</span></td>
+        <td data-l=""><div class="acts">
+          ${a.status === 'novo' ? `<button class="act" data-st="potvrđeno" data-id="${a.id}">Potvrdi</button>` : ''}
+          ${a.status !== 'završeno' ? `<button class="act" data-st="završeno" data-id="${a.id}">Završeno</button>` : ''}
+          <button class="act del" data-del="${a.id}" data-label="${a.time} ${esc(a.firstName)} ${esc(a.lastName)}">Otkaži</button>
+        </div></td></tr>`).join('');
+    }
+
+    function showPanel() { $('#login').hidden = true; $('#panel').hidden = false; load(); }
+    function logout() { pw = ''; sessionStorage.removeItem('adminPw'); $('#panel').hidden = true; $('#login').hidden = false; }
+
+    $('#loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      pw = e.target.pw.value.trim();
+      const err = $('#loginErr');
+      let r;
+      try { r = await fetch('/api/admin/appointments?date=2000-01-01', { headers: { 'x-admin-password': pw } }); }
+      catch { err.textContent = 'Server nije pokrenut.'; return; }
+      if (r.ok) { sessionStorage.setItem('adminPw', pw); err.textContent = ''; showPanel(); }
+      else if (r.status === 401) err.textContent = 'Pogrešna lozinka (ADMIN_PASSWORD u fajlu .env).';
+      else err.textContent = `Greška servera (${r.status}).`;
+    });
+    $('#logout').onclick = logout;
+    $('#reload').onclick = load;
+    $('#date').onchange = () => { mode = 'date'; load(); };
+    $('#all').onclick = () => { mode = 'all'; load(); };
+    $('#rows').addEventListener('click', async (e) => {
+      const st = e.target.closest('[data-st]');
+      if (st) { await api('/api/admin/appointments/' + st.dataset.id, { method: 'PATCH', body: JSON.stringify({ status: st.dataset.st }) }); return load(); }
+      const del = e.target.closest('[data-del]');
+      if (del && confirm(`Otkazati termin ${del.dataset.label}? Termin će ponovo biti slobodan.`)) {
+        await api('/api/admin/appointments/' + del.dataset.del, { method: 'DELETE' });
+        load();
+      }
+    });
+    if (pw) showPanel();
+  </script>
+</body>
+</html>

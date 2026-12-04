@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="sr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/png" sizes="32x32" href="img/brand/favicon-32.png" />
+  <link rel="apple-touch-icon" href="img/brand/icon-192.png" />
+  <title>Zakazivanje termina — KAP servis Kikinda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    // Ugradni režim (otvoreno iz widget.js na tuđem sajtu): samo forma, bez menija i footera,
+    // u bojama i fontovima sajta na koji je widget ugrađen (c, bg, r, hf, uf iz adrese)
+    (function () {
+      var q = new URLSearchParams(location.search), d = document.documentElement;
+      if (q.get('embed') !== '1') return;
+      d.classList.add('embed');
+      var hex = function (v) { return /^[0-9a-f]{6}$/i.test(v || '') ? '#' + v : null; };
+      var font = function (v) { return /^[A-Za-z0-9 ,\-]{1,60}$/.test(v || '') ? v : null; };
+      var c = hex(q.get('c')), bg = hex(q.get('bg')), uf = font(q.get('uf')), hf = font(q.get('hf'));
+      var r = Math.max(0, Math.min(40, parseInt(q.get('r'), 10) || 0));
+      if (!c) return;
+      d.classList.add('themed');
+      d.style.setProperty('--t-c', c);
+      d.style.setProperty('--t-bg', bg || '#ffffff');
+      d.style.setProperty('--t-r', r + 'px');
+      d.style.setProperty('--t-uf', uf || 'Helvetica, Arial, sans-serif');
+      d.style.setProperty('--t-hf', hf ? "'" + hf + "', " + (uf || 'sans-serif') : (uf || 'sans-serif'));
+      if (hf) document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=' + encodeURIComponent(hf) + '&display=swap">');
+    })();
+  </script>
+</head>
+<body>
+  <header id="nav"></header>
+
+  <section class="banner">
+    <img id="bannerImg" alt="" />
+    <div class="wrap">
+      <p class="eyebrow"><i></i>Online zakazivanje</p>
+      <h1>Zakažite dolazak majstora</h1>
+      <p>Termin traje 1 sat · <span id="hours"></span> · za hitne kvarove pozovite 00–24h</p>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <div id="bookingView" class="booking">
+      <div>
+        <section class="panel step" id="step1">
+          <div class="step-head"><span class="step-num">1</span><h2>Šta vam treba?</h2></div>
+          <div class="options" id="svcOptions"></div>
+          <div class="urgent-note" id="urgentNote"></div>
+        </section>
+
+        <section class="panel step locked" id="step2">
+          <div class="step-head"><span class="step-num">2</span><h2>Dan i vreme dolaska</h2></div>
+          <div class="days" id="days"></div>
+          <div class="times" id="times"></div>
+          <p class="times-note" id="timesNote"></p>
+        </section>
+
+        <section class="panel step locked" id="step3">
+          <div class="step-head"><span class="step-num">3</span><h2>Adresa i kontakt</h2></div>
+          <form class="form" id="form" novalidate>
+            <div class="two">
+              <label>Mesto <select name="place" id="place"></select></label>
+              <label>Ulica i broj <input name="address" autocomplete="street-address" maxlength="120" placeholder="npr. Svetosavska 12, stan 4" /></label>
+            </div>
+            <label>Opis problema <span class="muted" style="font-weight:400">(opciono, ali pomaže)</span>
+              <textarea name="problem" rows="3" maxlength="500" placeholder="Npr. curi ispod lavaboa, bojler od 80 l ne greje, treba iskop za cev od 20 m…"></textarea>
+            </label>
+            <div class="two">
+              <label>Ime <input name="firstName" autocomplete="given-name" maxlength="50" /></label>
+              <label>Prezime <input name="lastName" autocomplete="family-name" maxlength="50" /></label>
+            </div>
+            <label>Broj telefona
+              <span class="phone-field">
+                <span class="phone-prefix">+381</span>
+                <input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16" placeholder="64 123 4567" />
+              </span>
+            </label>
+            <label class="consent">
+              <input type="checkbox" name="consent" />
+              <span>Saglasan/na sam da KAP servis koristi moje podatke isključivo radi dogovora oko intervencije.</span>
+            </label>
+            <p class="form-error" id="formError" role="alert"></p>
+            <button class="btn btn-primary btn-block" id="submitBtn" type="submit">Zakaži termin</button>
+          </form>
+        </section>
+      </div>
+
+      <aside class="summary">
+        <h3>Vaš termin</h3>
+        <dl>
+          <div><dt>Usluga</dt><dd id="sSvc" class="empty">nije izabrano</dd></div>
+          <div><dt>Dolazak</dt><dd id="sWhen" class="empty">nije izabrano</dd></div>
+          <div><dt>Adresa</dt><dd id="sAddr" class="empty">nije uneto</dd></div>
+        </dl>
+        <p>Pre početka rada procenjujemo posao i saopštavamo tačnu cenu — bez skrivenih troškova.</p>
+        <p>Pozvaćemo vas da potvrdimo termin.</p>
+      </aside>
+    </div>
+
+    <div class="success" id="successView" hidden>
+      <div class="check"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+      <h1>Termin je zakazan</h1>
+      <p class="muted">Pozvaćemo vas da potvrdimo dolazak.</p>
+      <div class="panel" id="successCard"></div>
+      <a href="index.html" class="btn btn-ghost no-embed">Nazad na početnu</a>
+      <button type="button" class="btn btn-primary only-embed" id="closeEmbed">Zatvori</button>
+    </div>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script type="module" src="booking.js"></script>
+</body>
+</html>

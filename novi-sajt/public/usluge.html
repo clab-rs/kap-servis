@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="sr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/png" sizes="32x32" href="img/brand/favicon-32.png" />
+  <link rel="apple-touch-icon" href="img/brand/icon-192.png" />
+  <title>Usluge — KAP servis Kikinda</title>
+  <meta name="description" content="Odgušenje kanalizacije, sanitarije i bojleri, adaptacija kupatila, detekcija curenja, mašinski iskopi, horizontalno bušenje i hidrantska mreža u Kikindi i okolini." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="nav"></header>
+
+  <section class="banner">
+    <img id="bannerImg" alt="" />
+    <div class="wrap">
+      <p class="eyebrow"><i></i>Kikinda i okolina</p>
+      <h1>Naše usluge</h1>
+      <p>Od hitnog kvara do kompletne instalacije — sve na jednom mestu.</p>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <div class="emergency">
+      <div>
+        <h2>Hitan kvar? Ne zakazujte — pozovite.</h2>
+        <p>Pucanje cevi, poplava, zapušena kanalizacija — dostupni smo 00–24h.</p>
+      </div>
+      <div class="phones" id="phones"></div>
+    </div>
+
+    <div class="services" id="services"></div>
+
+    <h2 style="font-size:30px;margin:10px 0 18px">Zašto KAP servis?</h2>
+    <div class="why" id="why"></div>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script type="module">
+    import { SERVICES, WHY, BUSINESS, BANNERS, photo } from './config.js';
+    import { esc, tel, localPhone, ICON } from './common.js';
+    const $ = (s) => document.querySelector(s);
+
+    $('#bannerImg').src = photo(BANNERS.services, 2000);
+    $('#phones').innerHTML = BUSINESS.phones.map((p, i) =>
+      `<a class="btn ${i ? 'btn-line' : 'btn-call'}" href="${tel(p)}">${ICON.phone} ${esc(localPhone(p))}</a>`).join('');
+
+    $('#services').innerHTML = SERVICES.map((s) => `
+      <article class="svc">
+        <div class="pic"><img src="${photo(s.img, 800)}" alt="${esc(s.name)}" loading="lazy" />${s.bookable ? '' : '<span class="badge">00–24h</span>'}</div>
+        <div class="body">
+          <h3>${esc(s.name)}</h3>
+          <span class="short">${esc(s.short)}</span>
+          <p>${esc(s.desc)}</p>
+          ${s.bookable
+            ? `<a class="btn btn-primary btn-block" href="zakazivanje.html?service=${s.id}">${ICON.cal} Zakaži termin</a>`
+            : `<a class="btn btn-call btn-block" href="${tel(BUSINESS.phones[0])}">${ICON.phone} Pozovi odmah</a>`}
+        </div>
+      </article>`).join('');
+
+    $('#why').innerHTML = WHY.map((w, i) => `<div><span class="n">0${i + 1}</span><h3>${esc(w.title)}</h3><p>${esc(w.text)}</p></div>`).join('');
+  </script>
+</body>
+</html>

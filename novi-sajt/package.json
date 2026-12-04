@@ -1,0 +1,10 @@
+{
+  "name": "kap-servis-novi-sajt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sajt vodoinstalaterskog servisa sa online zakazivanjem termina",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "express": "^4.21.2", "nodemailer": "^6.9.16" }
+}

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="sr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/png" sizes="32x32" href="img/brand/favicon-32.png" />
+  <link rel="apple-touch-icon" href="img/brand/icon-192.png" />
+  <title>KAP servis Kikinda — vodoinstalater 00–24h, odgušenje kanalizacije, mini bageri</title>
+  <meta name="description" content="Hitne vodoinstalaterske intervencije 00–24h u Kikindi i okolini. Odgušenje kanalizacije WOMA, mašinski iskopi mini bagerima, hidrantska mreža, adaptacija kupatila. Zakažite termin online." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="home">
+  <header id="nav" data-over="1"></header>
+
+  <main class="stage" id="stage">
+    <div id="slides"></div>
+
+    <div class="hero-copy">
+      <div class="wrap">
+        <div class="inner fade-swap" id="copy">
+          <p class="eyebrow"><i></i><span id="tag"></span></p>
+          <h1 id="title"></h1>
+          <p id="text"></p>
+          <div class="actions">
+            <a id="callBtn" class="btn btn-call"></a>
+            <a href="zakazivanje.html" class="btn btn-line">Zakaži termin</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-bottom">
+      <div class="wrap">
+        <div class="dots" id="dots" role="tablist" aria-label="Slajdovi"></div>
+        <div class="contact-card" id="card"></div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { SLIDES, BUSINESS, photo } from './config.js';
+    import { esc, tel, localPhone, ICON } from './common.js';
+
+    const DUR = 7000;
+    const $ = (s) => document.querySelector(s);
+    document.documentElement.style.setProperty('--dur', DUR / 1000 + 's');
+
+    $('#callBtn').href = tel(BUSINESS.phones[0]);
+    $('#callBtn').innerHTML = `${ICON.phone} Pozovi ${esc(localPhone(BUSINESS.phones[0]))}`;
+    $('#slides').innerHTML = SLIDES.map((s, i) =>
+      `<div class="slide ${i === 0 ? 'on' : ''}"><img src="${photo(s.img, 2000)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></div>`).join('');
+    $('#dots').innerHTML = SLIDES.map((s, i) =>
+      `<button class="dot ${i === 0 ? 'on' : ''}" data-i="${i}" role="tab" aria-label="${esc(s.tag)}"><span class="bar"><i></i></span>0${i + 1}<b>${esc(s.tag)}</b></button>`).join('');
+    $('#card').innerHTML = `
+      <a href="${tel(BUSINESS.phones[1])}"><small>Drugi broj</small><strong>${esc(localPhone(BUSINESS.phones[1]))}</strong></a>
+      <a href="usluge.html"><small>Pogledajte</small><strong>Sve usluge →</strong></a>`;
+
+    // Poslednja reč naslova u narandžastoj boji
+    const fmtTitle = (t) => { const w = esc(t).split(' '); const last = w.pop(); return `${w.join(' ')} <em>${last}</em>`; };
+
+    let cur = 0, timer;
+    function show(i, animate = true) {
+      cur = (i + SLIDES.length) % SLIDES.length;
+      document.querySelectorAll('.slide').forEach((el, k) => el.classList.toggle('on', k === cur));
+      document.querySelectorAll('.dot').forEach((el, k) => { el.classList.remove('on'); void el.offsetWidth; el.classList.toggle('on', k === cur); });
+      const s = SLIDES[cur];
+      const set = () => { $('#tag').textContent = s.tag; $('#title').innerHTML = fmtTitle(s.title); $('#text').textContent = s.text; };
+      if (!animate) return set();
+      $('#copy').classList.add('out');
+      setTimeout(() => { set(); $('#copy').classList.remove('out'); }, 430);
+    }
+    function start() { clearInterval(timer); timer = setInterval(() => show(cur + 1), DUR); }
+
+    $('#dots').addEventListener('click', (e) => { const b = e.target.closest('.dot'); if (b) { show(+b.dataset.i); start(); } });
+    addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { show(cur + 1); start(); }
+      if (e.key === 'ArrowLeft') { show(cur - 1); start(); }
+    });
+    let x0 = null;
+    $('#stage').addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    $('#stage').addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) { show(cur + (dx < 0 ? 1 : -1)); start(); }
+      x0 = null;
+    });
+
+    show(0, false);
+    start();
+  </script>
+</body>
+</html>

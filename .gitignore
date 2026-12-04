@@ -1,0 +1,7 @@
+# Ne ide na GitHub: lozinke, podaci klijenata, instalirani paketi
+node_modules/
+.env
+data/
+*.log
+.DS_Store
+Thumbs.db
