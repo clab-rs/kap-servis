@@ -151,6 +151,7 @@ body.home { background: var(--navy); overflow: hidden; height: 100vh; height: 10
 /* ---------- Zakazivanje ---------- */
 .booking { display: grid; grid-template-columns: 1fr 350px; gap: 26px; align-items: start; padding: 34px 0 80px; }
 .booking > * { min-width: 0; }
+.booking.cw { grid-template-columns: minmax(0, 560px) 350px; justify-content: center; } /* Chronos widget + "Kako ide" */
 .panel { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: clamp(18px, 3vw, 30px); box-shadow: var(--shadow); }
 .step { margin-bottom: 18px; transition: opacity .25s; }
 .step-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
@@ -267,7 +268,7 @@ html.themed .success h1 { font-weight: 400; }
 /* ---------- Responsivno ---------- */
 @media (max-width: 1060px) {
   .services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .booking { grid-template-columns: 1fr; }
+  .booking, .booking.cw { grid-template-columns: 1fr; }
   .summary { position: static; }
   .dot { width: 115px; }
 }

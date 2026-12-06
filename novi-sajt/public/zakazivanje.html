@@ -45,21 +45,44 @@
     </div>
   </section>
 
-  <main class="wrap" style="padding:28px 0 40px">
-    <div class="urgent-note" id="urgentNote" style="margin:0 0 20px"></div>
-    <!-- Zakazivanje ide preko Chronos-a (termini i admin su u Chronos aplikaciji) -->
-    <script src="https://chronos-app.vmcreate.rs/widget.js" data-radnja="cUjKbcy6GDiSEUUUT5NW" data-boja="1A68A8"></script>
+  <main class="wrap">
+    <div class="booking cw">
+      <div>
+        <div class="urgent-note" id="urgentNote" style="margin:0 0 18px"></div>
+        <!-- Zakazivanje ide preko Chronos-a; widget ubacuje skripta ispod (usluge iz config.js idu u napomenu) -->
+        <div id="chronos"></div>
+      </div>
+      <aside class="summary">
+        <h3>Kako ide</h3>
+        <dl>
+          <div><dt>1. Izaberite</dt><dd>šta vam treba, dan i vreme</dd></div>
+          <div><dt>2. Upišite</dt><dd>ime, telefon, adresu i opis problema</dd></div>
+          <div><dt>3. Potvrda</dt><dd>pozivamo vas pre dolaska</dd></div>
+        </dl>
+        <p>Termin traje 1 sat. Pre početka rada procenjujemo posao i saopštavamo tačnu cenu — bez skrivenih troškova.</p>
+      </aside>
+    </div>
   </main>
 
   <footer id="footer"></footer>
 
   <script type="module">
-    import { BUSINESS, BANNERS, photo } from './config.js';
+    import { BUSINESS, BANNERS, SERVICES, photo } from './config.js';
     import { esc, hoursText, tel, localPhone, ICON } from './common.js';
     document.querySelector('#bannerImg').src = photo(BANNERS.booking, 2000);
     document.querySelector('#hours').textContent = hoursText();
     document.querySelector('#urgentNote').innerHTML = `<span><strong>Hitan kvar?</strong> Za curenje, poplavu ili zapušenje ne čekajte termin.</span>
       <a class="btn btn-call btn-sm" href="${tel(BUSINESS.phones[0])}">${ICON.phone} Pozovi ${esc(localPhone(BUSINESS.phones[0]))}</a>`;
+    // Chronos widget: radnja, boje/font sajta, izbor usluge (?service=id sa stranice Usluge je unapred izabran)
+    const bookable = SERVICES.filter((x) => x.bookable);
+    const w = Object.assign(document.createElement('script'), { src: 'https://chronos-app.vmcreate.rs/widget.js' });
+    Object.assign(w.dataset, {
+      radnja: 'cUjKbcy6GDiSEUUUT5NW', boja: '1A68A8', font: 'Manrope',
+      napomena: 'Adresa i opis problema',
+      izbor: bookable.map((x) => x.name).join('|'),
+      izabrano: bookable.find((x) => x.id === new URLSearchParams(location.search).get('service'))?.name || '',
+    });
+    document.querySelector('#chronos').append(w);
   </script>
 </body>
 </html>
