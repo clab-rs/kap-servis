@@ -45,76 +45,21 @@
     </div>
   </section>
 
-  <main class="wrap">
-    <div id="bookingView" class="booking">
-      <div>
-        <section class="panel step" id="step1">
-          <div class="step-head"><span class="step-num">1</span><h2>Šta vam treba?</h2></div>
-          <div class="options" id="svcOptions"></div>
-          <div class="urgent-note" id="urgentNote"></div>
-        </section>
-
-        <section class="panel step locked" id="step2">
-          <div class="step-head"><span class="step-num">2</span><h2>Dan i vreme dolaska</h2></div>
-          <div class="days" id="days"></div>
-          <div class="times" id="times"></div>
-          <p class="times-note" id="timesNote"></p>
-        </section>
-
-        <section class="panel step locked" id="step3">
-          <div class="step-head"><span class="step-num">3</span><h2>Adresa i kontakt</h2></div>
-          <form class="form" id="form" novalidate>
-            <div class="two">
-              <label>Mesto <select name="place" id="place"></select></label>
-              <label>Ulica i broj <input name="address" autocomplete="street-address" maxlength="120" placeholder="npr. Svetosavska 12, stan 4" /></label>
-            </div>
-            <label>Opis problema <span class="muted" style="font-weight:400">(opciono, ali pomaže)</span>
-              <textarea name="problem" rows="3" maxlength="500" placeholder="Npr. curi ispod lavaboa, bojler od 80 l ne greje, treba iskop za cev od 20 m…"></textarea>
-            </label>
-            <div class="two">
-              <label>Ime <input name="firstName" autocomplete="given-name" maxlength="50" /></label>
-              <label>Prezime <input name="lastName" autocomplete="family-name" maxlength="50" /></label>
-            </div>
-            <label>Broj telefona
-              <span class="phone-field">
-                <span class="phone-prefix">+381</span>
-                <input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16" placeholder="64 123 4567" />
-              </span>
-            </label>
-            <label class="consent">
-              <input type="checkbox" name="consent" />
-              <span>Saglasan/na sam da KAP servis koristi moje podatke isključivo radi dogovora oko intervencije.</span>
-            </label>
-            <p class="form-error" id="formError" role="alert"></p>
-            <button class="btn btn-primary btn-block" id="submitBtn" type="submit">Zakaži termin</button>
-          </form>
-        </section>
-      </div>
-
-      <aside class="summary">
-        <h3>Vaš termin</h3>
-        <dl>
-          <div><dt>Usluga</dt><dd id="sSvc" class="empty">nije izabrano</dd></div>
-          <div><dt>Dolazak</dt><dd id="sWhen" class="empty">nije izabrano</dd></div>
-          <div><dt>Adresa</dt><dd id="sAddr" class="empty">nije uneto</dd></div>
-        </dl>
-        <p>Pre početka rada procenjujemo posao i saopštavamo tačnu cenu — bez skrivenih troškova.</p>
-        <p>Pozvaćemo vas da potvrdimo termin.</p>
-      </aside>
-    </div>
-
-    <div class="success" id="successView" hidden>
-      <div class="check"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
-      <h1>Termin je zakazan</h1>
-      <p class="muted">Pozvaćemo vas da potvrdimo dolazak.</p>
-      <div class="panel" id="successCard"></div>
-      <a href="index.html" class="btn btn-ghost no-embed">Nazad na početnu</a>
-      <button type="button" class="btn btn-primary only-embed" id="closeEmbed">Zatvori</button>
-    </div>
+  <main class="wrap" style="padding:28px 0 40px">
+    <div class="urgent-note" id="urgentNote" style="margin:0 0 20px"></div>
+    <!-- Zakazivanje ide preko Chronos-a (termini i admin su u Chronos aplikaciji) -->
+    <script src="https://chronos-app.vmcreate.rs/widget.js" data-radnja="cUjKbcy6GDiSEUUUT5NW" data-boja="1A68A8"></script>
   </main>
 
   <footer id="footer"></footer>
 
-  <script type="module" src="booking.js"></script>
+  <script type="module">
+    import { BUSINESS, BANNERS, photo } from './config.js';
+    import { esc, hoursText, tel, localPhone, ICON } from './common.js';
+    document.querySelector('#bannerImg').src = photo(BANNERS.booking, 2000);
+    document.querySelector('#hours').textContent = hoursText();
+    document.querySelector('#urgentNote').innerHTML = `<span><strong>Hitan kvar?</strong> Za curenje, poplavu ili zapušenje ne čekajte termin.</span>
+      <a class="btn btn-call btn-sm" href="${tel(BUSINESS.phones[0])}">${ICON.phone} Pozovi ${esc(localPhone(BUSINESS.phones[0]))}</a>`;
+  </script>
 </body>
 </html>

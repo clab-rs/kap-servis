@@ -5,8 +5,8 @@ Redizajn sajta vodoinstalaterskog servisa (postojeći sajt: kapserviskikinda.com
 Stranice:
 - `index.html` — prezentacija preko celog ekrana (4 slajda), dugme **Pozovi** i **Zakaži termin**
 - `usluge.html` — sve usluge sa slikama; hitne intervencije idu na poziv, ostale na zakazivanje
-- `zakazivanje.html` — usluga → dan i vreme (termini od **1 sata**) → adresa intervencije, opis problema, ime, prezime, telefon (+381)
-- `admin.html` — termini po danu, statusi *novo → potvrđeno → završeno*, otkazivanje (radi i na telefonu)
+- `zakazivanje.html` — Chronos widget (radnja `cUjKbcy6GDiSEUUUT5NW`, boja `1A68A8`): termini, usluge i zakazani klijenti se vode u Chronos aplikaciji (chronos-app.vmcreate.rs)
+- `admin.html` — (staro, za server.js; sa Chronos-om se ne koristi) termini po danu, statusi *novo → potvrđeno → završeno*, otkazivanje (radi i na telefonu)
 
 Na telefonu je na dnu uvek traka **„Pozovi odmah“ / „Zakaži termin“**.
 
